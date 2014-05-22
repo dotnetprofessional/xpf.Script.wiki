@@ -1,0 +1,121 @@
+#xpf.Script
+A scripting engine abstraction that makes interacting with various scripting frameworks such as SQL Server, PowerShell and Razor easier and more consistent using a fluent API. The core of this library is supported on all C# environments, however the specific scripting engines are typically platform specific.
+
+## API
+The xpf.Script library provides a consistent base fluent API for executing scripts. Each script engine implementation, such as SQLServer makes use of the common API and provides extensions for specific features unique to that scripting engine. As an example the SQLServer implementation adds support for Snapshots and ExecuteReader. 
+
+The scripting engine also supports the execution of multiple scripts by chaining the .UsingScript and/or the .UsingCommand via the fluent API. Also, each script gets its own set of input and output parameters and results. Any other attribute specified will be applied to the script execution as a whole and not to an individual script. The following example shows how the API is used with the SQL Database scripting engine.
+
+**SQL Database example**
+```
+var result = new Script()
+    .Database() // Specifies to use the SQL Server Scripting engine
+    .UsingCommand("INSERT INTO Customer (Name, Address) VALUES(@CustomerName, @Address)")
+    .WithIn(new {CustomerName = "John", Address = "124 Street"})
+    .UsingCommand("SELECT @RowCount = COUNT(*) FROM Customer WHERE Name = @Name")
+    .WithIn(new {Name = "John"})
+    .WithOut(new { RowCount = DbType.Int32})
+    .Execute();
+```
+
+The common features provided by all scripting engines are:
+
+#### UsingScript
+This method takes the name of an embedded resource file which contains the script to be executed. The script name is matched using EndsWith rather than the exact name. This allows specifying names in a more concise manner. You can supply as much of the fully qualified name as you like, thought its generally useful to just provide enough for context. Keeping names more concise also makes it easy to move scripts around without having to modify the code.
+
+**example**
+```
+.UsingScript("Scripts.CreateCustomerRecord.sql")
+```
+
+Resource file processing also supports referencing child scripts. This allows scripts to reuse other scripts by simply referencing their name. The engine supports two types of syntax, both of which perform the same function, so its a matter of preference which is used:
+
+**include syntax**
+```
+include Scripts.CreateCustomerRecord.sql
+```
+
+**:r syntax**
+```
+:r Scripts.CreateCustomerRecord.sql
+```
+
+#### UsingCommand
+In some scenarios you may only want to execute a small amount of scripting code. So creating a resource file may be over-kill in these situations. This method allows you to supply any valid script for execution.
+
+> *what constitutes a valid script depends on the scripting engine being used*
+
+**example**
+```
+.UsingCommand("SELECT * FROM Customer")
+```
+
+#### Execute
+This method runs the script(s) using the supplied options and returns a Result instance which provides access to the script output. The result instance supports the following properties:
+
+* Results: When executing multiple scripts, the results collection has a separate instance of ResultItem for each script executed. This class has the same Property and Properties properties of the Result class.
+
+* Property : provides access to the input and output parameters via dynamic typing. Which means the parameter names can be specified directly without having to go via a collection.
+
+* Properties : provides access to the input and output parameters via a collection who's indexer accepts either the property name or index.
+
+
+**examples**
+```
+// Assuming SQL Database scripting engine
+var result = new Script()
+    .Database()
+    .UsingCommand("SELECT @RowCount = COUNT(*) FROM TestTable WHERE Id >= @LastId")
+    .WithIn(new {LastId = 10})
+    .WithOut(new { RowCount = DbType.Int32})
+    .Execute();
+    
+var rowCount = result.Property.RowCount; // Using dynamic property
+
+var rowCount = result.Properties[0].Value; // Using indexer 
+var rowCount = result.Properties["RowCount"].Value; // Using indexer 
+
+var rowCount = result.Results[0].Property.RowCount; // Using results with dynamic property
+
+var rowCount = result.Results[0].Properties[0].Value; // Using results with indexer 
+var rowCount = result.Results[0].Properties["RowCount"].Value; // Using results with indexer 
+```
+
+#### WithIn
+Use this method to specify input parameters. It takes a single [anonymous type](http://msdn.microsoft.com/en-us/library/bb397696.aspx) which specifies the names and values to be passed. The values can be any intrinsic type, unless the specific scripting engine has support for complex types.
+
+**example**
+```
+.WithIn(new {Name = "John", Age = 30})
+```
+
+#### WithOut
+Use this method to specify output parameters. It takes a single [anonymous type](http://msdn.microsoft.com/en-us/library/bb397696.aspx) which specifies the names and data type of the values being returned. Refer to the specific scripting engine for how to specify the data types.
+
+**example**
+```
+.WithIn(new {Name = DbType.AnsiString, Age = DbType.Int32})
+```
+
+#### UsingAssembly
+By default the scripting engine will look for resources in the assembly that is used to call the library. However, in some cases this may not be the correct assembly. In this situation its necessary to tell the scripting engine which assembly contains the embedded script resources. This is necessary as not all platforms support the ability to scan all loaded assemblies. This method has two overloads one taking a class instance in the assembly or an assembly instance.
+
+**example**
+```
+.UsingAssembly(this) // Using a class instance
+
+.UsingAssembly(typeof(SomeClassInReferencedAssembly)
+    .GetType().GetTypeInfo().Assembly) // Specifying assembly
+```
+
+#### EnableParallelExecution
+There maybe situations in which running multiple scripts at the same time is required. However, due to how some scripting engines implement this option there maybe limitations. As an example the SQL Server engine prohibits ambient transactions being used with this option. 
+
+**example**
+```
+.EnableParallelExecution()
+```
+
+
+##xpf.Script.SQLServer
+An implementation of xpf.Script for SQL Server. See the WiKi page for details on how to install and use this implementation.
