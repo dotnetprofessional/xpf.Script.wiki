@@ -116,6 +116,13 @@ There maybe situations in which running multiple scripts at the same time is req
 .EnableParallelExecution()
 ```
 
+#### EnableValidations()
+This forces the execution to validate the scripts against their input/output parameters, to ensure required ones are supplied or if too many have been supplied. This feature is enabled by default if a debugger has been attached, and disabled by deault when not using a debugger. This feature aims to provide better diagnostics when debugging while providing top performance during normal execution. When sepcified explicitly, validations will be performed even when a debugger is not attached.
 
-##xpf.Script.SQLServer
-An implementation of xpf.Script for SQL Server. See the WiKi page for details on how to install and use this implementation.
+**example**
+```
+.EnableValidations()
+```
+
+##[xpf.Script.SQLServer](https://github.com/dotnetprofessional/xpf.Script/wiki/SQLServer)
+An implementation of xpf.Script for SQL Server. See the [WiKi page](https://github.com/dotnetprofessional/xpf.Script/wiki/SQLServer) for details on how to install and use this implementation.
