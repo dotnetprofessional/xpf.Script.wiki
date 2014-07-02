@@ -82,39 +82,71 @@ When scripts take a long time to execute, it may be necessary to increase the ti
 #### ExecuteReader
 This method is like the [Execute](https://github.com/dotnetprofessional/xpf.Script/wiki#execute) method of the core library except, that it returns a <code>ReaderResult</code> which has the following properties:
 
-__Field__
-Provides access to the result column/field via dynamic typing. Which means the field can be specified directly without having to go via a collection.
+``` CSharp
+// The samples in this section assume the following class
+public class Customer
+{
+    public string CustoemrName {get;set;}
+    public string Address {get;set;}
+}    
 
-__Fields__ 
-provides access to the column/field via a collection who's indexer accepts either the field name or index.
-
-__RecordsAffected__ 
-
-__NextRecord__ 
-Moves to the next record in the result set and returns the value <code>True</code> if a record exists otherwise <code>False</code>. It is necessary to call this method prior to using the <code>Field</code> or <code>Fields</code> properties.
-
-__NextResult__ 
-When multiple result sets are returned, calling this method will move to the next result set. If a result set exists it will return the value <code>True</code> otherwise <code>False</code>. 
-
-__ToInstance\<T>__ 
-This is a convieniance method that will automatically convert a result set into an instance of a List<T>, where T is a class that has the same property names as the result set.
-
-__FromXmlToInstance<T>__ 
-
-**examples**
-```
-// Returning a simple select
+// The samples in this section assume this script was executed.
 var result = new Script()
     .Database()
     .UsingCommand("SELECT CustomerName, Address FROM Cutomers WHERE Id >= 1234")
     .ExecuteReader();
-    
-var customerName = result.Field.CustomerName; // Using dynamic property
-
-var customerName = result.Field[0].Value; // Using indexer 
-var customerName = result.Properties["CustomerName"].Value; // Using indexer 
 ```
-> *Currently only a single result from an ExecuteReader is supported. Additional support may be added in the future*
+
+__Field__
+Provides access to the result column/field via dynamic typing. Which means the field can be specified directly without having to go via a collection.
+``` CSharp
+var customerName = result.Field.CustomerName; // Using dynamic property
+```
+
+__Fields__ 
+provides access to the column/field via a collection who's indexer accepts either the field name or index.
+``` CSharp
+var customerName = result.Field[0].Value; // Using indexer 
+var customerName = result.Fields["CustomerName"].Value; // Using indexer 
+```
+
+__RecordsAffected__ 
+
+``` CSharp
+var affectedRecords = result.AffectedRecords; 
+```
+
+__NextRecord__ 
+Moves to the next record in the result set and returns the value <code>True</code> if a record exists otherwise <code>False</code>. It is necessary to call this method prior to using the <code>Field</code> or <code>Fields</code> properties.
+
+``` CSharp
+int count = 0;
+while (result.NextRecord())
+    count++;
+```
+
+__NextResult__ 
+When multiple result sets are returned, calling this method will move to the next result set. If a result set exists it will return the value <code>True</code> otherwise <code>False</code>. 
+
+``` CSharp
+int count = 0;
+while (result.NextResult())
+    count++;
+```
+
+__ToInstance\<T>__ 
+This is a convenience method that will automatically convert a result set into an instance of a <code>List\<T></code>, where <code>T</code> is a class that has the same property names as the result set.
+
+``` CSharp
+.ToInstance<Customer>();
+```
+
+__FromXmlToInstance<T>__ 
+This is a convenience method that will automatically convert a FOR XML result set into an instance of a <code>\<T></code>, where <code>T</code> is a class that has the same property names and structure as the result set. This can be very useful for populating hierachies out of a database. Unlike the <code>ToInstance\<T></code> method, this method can handle complex types. For more information see the [FOR XML PATH](http://msdn.microsoft.com/en-us/library/ms189885.aspx) documentation.
+
+``` CSharp
+.FromXmlToInstance<List<Customer>>();
+```
 
 ### Snapshoting (comming soon)
 When performing integration testing it can be difficult to restore the database to the known state prior to each test run. However, using the Snapshoting features it can be done very easily. Firstly you would <code>TakeSnapshot</code>, do your work, then <code>RevertSnapshot</code> which would restore the database back to the same state it was in at the time the snapshot was taken. Once you have finished with the database you can call <code>DeleteSnapshot</code> which will remove the Snapshot from the database.
