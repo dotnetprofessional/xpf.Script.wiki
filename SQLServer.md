@@ -98,25 +98,30 @@ var result = new Script()
 ```
 
 __Field__
+
 Provides access to the result column/field via dynamic typing. Which means the field can be specified directly without having to go via a collection.
 ``` CSharp
 var customerName = result.Field.CustomerName; // Using dynamic property
 ```
 
-__Fields__ 
-provides access to the column/field via a collection who's indexer accepts either the field name or index.
+__Fields__
+
+Provides access to the column/field via a collection who's indexer accepts either the field name or index.
 ``` CSharp
 var customerName = result.Field[0].Value; // Using indexer 
 var customerName = result.Fields["CustomerName"].Value; // Using indexer 
 ```
 
-__RecordsAffected__ 
+__RecordsAffected__
+
+Returns the number of affected records for the executed script. This can be useful to confirm that update or delete scripts actually updated or deleted anything.
 
 ``` CSharp
 var affectedRecords = result.AffectedRecords; 
 ```
 
-__NextRecord__ 
+__NextRecord__
+
 Moves to the next record in the result set and returns the value <code>True</code> if a record exists otherwise <code>False</code>. It is necessary to call this method prior to using the <code>Field</code> or <code>Fields</code> properties.
 
 ``` CSharp
@@ -125,7 +130,8 @@ while (result.NextRecord())
     count++;
 ```
 
-__NextResult__ 
+__NextResult__
+ 
 When multiple result sets are returned, calling this method will move to the next result set. If a result set exists it will return the value <code>True</code> otherwise <code>False</code>. 
 
 ``` CSharp
@@ -134,14 +140,16 @@ while (result.NextResult())
     count++;
 ```
 
-__ToInstance\<T>__ 
+__ToInstance\<T>__
+
 This is a convenience method that will automatically convert a result set into an instance of a <code>List\<T></code>, where <code>T</code> is a class that has the same property names as the result set.
 
 ``` CSharp
 .ToInstance<Customer>();
 ```
 
-__FromXmlToInstance<T>__ 
+__FromXmlToInstance<T>__
+
 This is a convenience method that will automatically convert a FOR XML result set into an instance of a <code>\<T></code>, where <code>T</code> is a class that has the same property names and structure as the result set. This can be very useful for populating hierachies out of a database. Unlike the <code>ToInstance\<T></code> method, this method can handle complex types. For more information see the [FOR XML PATH](http://msdn.microsoft.com/en-us/library/ms189885.aspx) documentation.
 
 ``` CSharp
