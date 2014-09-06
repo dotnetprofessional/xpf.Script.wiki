@@ -28,7 +28,8 @@ This method takes the name of an embedded resource file which contains the scrip
 .UsingScript("Scripts.CreateCustomerRecord.sql")
 ```
 
-Resource file processing also supports referencing child scripts. This allows scripts to reuse other scripts by simply referencing their name. The engine supports two types of syntax, both of which perform the same function, so its a matter of preference which is used:
+#### UsingNestedScript
+This method performs the same function as <code>UsingScript</code>, however adds the additional support for referencing child scripts. This allows scripts to reuse other scripts by simply referencing their name. The engine supports two types of syntax, both of which perform the same function, so its a matter of preference which is used:
 
 **include syntax**
 ```
@@ -39,6 +40,8 @@ include Scripts.CreateCustomerRecord.sql
 ```
 :r Scripts.CreateCustomerRecord.sql
 ```
+
+>The reason for the additional method is due to the small additional overhead of processing script files for additional scripts.
 
 #### UsingCommand
 In some scenarios you may only want to execute a small amount of scripting code. So creating a resource file may be over-kill in these situations. This method allows you to supply any valid script for execution.
