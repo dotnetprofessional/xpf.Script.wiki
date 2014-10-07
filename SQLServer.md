@@ -157,12 +157,52 @@ This is a convenience method that will automatically convert a FOR XML result se
 ```
 
 ### Snapshoting (comming soon)
-When performing integration testing it can be difficult to restore the database to the known state prior to each test run. However, using the Snapshoting features it can be done very easily. Firstly you would <code>TakeSnapshot</code>, do your work, then <code>RevertSnapshot</code> which would restore the database back to the same state it was in at the time the snapshot was taken. Once you have finished with the database you can call <code>DeleteSnapshot</code> which will remove the Snapshot from the database.
+When performing integration testing it can be difficult to restore the database to the known state prior to each test run. However, using the Snapshoting features it can be done very easily. Firstly you would <code>TakeSnapshot</code>, do your work, then <code>RestoreSnapshot</code> which would restore the database back to the same state it was in at the time the snapshot was taken. Once you have finished with the database you can call <code>DeleteSnapshot</code> which will remove the Snapshot from the database.
 
 #### TakeSnapshot 
-
+``` CSharp
+.TakeSnapshot().Execute();
+```
 #### RestoreSnapshot 
-
+``` CSharp
+.RestoreSnapshot().Execute();
+```
 #### DeleteSnapshot 
+``` CSharp
+.DeleteSnapshot().Execute();
+```
+Its important to note that you can only perform one of these operations per execute. Also not that you must call the <code>Execute()</code> method for the action to take place. 
 
+### Suggested usage with Testing Frameworks
+As taking a snapshot and restoring can be a little expensive (a few seconds for a restore) depending on your database. Its therefore recommended that you only take a snapshot a few times as possible.
+
+All the major testing frameworks support the ability to run code before and after a test. They also support the ability to run code once for a whole assembly of tests. Using these features you can eliminate the need to put snapshotting code in any of your actual tests. Here is the suggested usage for MSTest, but you can find alternative attributes for other frameworks [here](http://blogs.msdn.com/b/nnaderi/archive/2007/02/01/mstest-vs-nunit-frameworks.aspx).
+
+``` CSharp
+// This class is only needed once per project/assembly
+[TestClass]
+public class AssemblyInitialize
+{
+    [AssemblyInitialize]
+    public static void Initialize(TestContext context)
+    {
+        new Script().Database().TakeSnapshot().Execute();
+    }
+
+    [AssemblyCleanup]
+    public static void Cleanup()
+    {
+        new Script().Database().DeleteSnapshot().Execute();
+    }
+}
+```
+
+``` CSharp
+\\ Include this method in each Test class
+[TestInitialize()]
+public void Initialize()
+{
+    new Script().Database().RestoreSnapshot().Execute();
+}
+``` CSharp
 
