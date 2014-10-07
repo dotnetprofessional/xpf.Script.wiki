@@ -174,7 +174,7 @@ When performing integration testing it can be difficult to restore the database 
 Its important to note that you can only perform one of these operations per execute. Also not that you must call the <code>Execute()</code> method for the action to take place. 
 
 ### Suggested usage with Testing Frameworks
-As taking a snapshot and restoring can be a little expensive (a few seconds for a restore) depending on your database. Its therefore recommended that you only take a snapshot a few times as possible.
+As taking a snapshot and restoring can be a little expensive (a few seconds for a restore) depending on your database. Its recommended that you take a snapshot once per set of tests.
 
 All the major testing frameworks support the ability to run code before and after a test. They also support the ability to run code once for a whole assembly of tests. Using these features you can eliminate the need to put snapshotting code in any of your actual tests. Here is the suggested usage for MSTest, but you can find alternative attributes for other frameworks [here](http://blogs.msdn.com/b/nnaderi/archive/2007/02/01/mstest-vs-nunit-frameworks.aspx).
 
@@ -198,11 +198,13 @@ public class AssemblyInitialize
 ```
 
 ``` CSharp
-\\ Include this method in each Test class
+// Include this method in each Test class
 [TestInitialize()]
 public void Initialize()
 {
     new Script().Database().RestoreSnapshot().Execute();
 }
-``` CSharp
+```
+### Considerations when using snapshots
+Snapshots can be a great feature for integration type tests. However, they do come with a downside as well. When a restore is performed it has to kill all existing connections to the database. This means anyone who is connected via SQL Management Studio for example will have their sessions killed. Its therefore recommended that when performing these types of tests that you either have an integration server or each developer use their own local copy of the database. This will reduce the issues with using snapshots.
 
