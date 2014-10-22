@@ -80,7 +80,7 @@ When scripts take a long time to execute, it may be necessary to increase the ti
 .WithTimeout(60)
 ```
 #### ExecuteReader
-This method is like the [Execute](https://github.com/dotnetprofessional/xpf.Script/wiki#execute) method of the core library except, that it returns a <code>ReaderResult</code> which has the following properties:
+This method is like the [Execute](https://github.com/dotnetprofessional/xpf.Script/wiki#execute) method of the core library except, that it returns a <code>ReaderResult</code>. Unlike the Execute method, this result has an open database connection so its important to dispose of the object once you're finished with it. The easiest way to achieve that is to wrap your code within a using statement as shown in the example. The result of the ExecuteReader has the following properties:
 
 ``` CSharp
 // The samples in this section assume the following class
@@ -91,10 +91,13 @@ public class Customer
 }    
 
 // The samples in this section assume this script was executed.
-var result = new Script()
+using (var result = new Script()
     .Database()
     .UsingCommand("SELECT CustomerName, Address FROM Cutomers WHERE Id >= 1234")
-    .ExecuteReader();
+    .ExecuteReader())
+{
+     // Access result here...
+}
 ```
 
 __Field__
