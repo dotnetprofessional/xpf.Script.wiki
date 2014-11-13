@@ -162,6 +162,8 @@ This is a convenience method that will automatically convert a FOR XML result se
 ### Snapshoting (comming soon)
 When performing integration testing it can be difficult to restore the database to the known state prior to each test run. However, using the Snapshoting features it can be done very easily. Firstly you would <code>TakeSnapshot</code>, do your work, then <code>RestoreSnapshot</code> which would restore the database back to the same state it was in at the time the snapshot was taken. Once you have finished with the database you can call <code>DeleteSnapshot</code> which will remove the Snapshot from the database.
 
+> NOTE: This feature is ONLY supported with the Enterprise and Developer versions of SQL Server.
+
 #### TakeSnapshot 
 ``` CSharp
 .TakeSnapshot().Execute();
@@ -211,3 +213,4 @@ public void Initialize()
 ### Considerations when using snapshots
 Snapshots can be a great feature for integration type tests. However, they do come with a downside as well. When a restore is performed it has to kill all existing connections to the database. This means anyone who is connected via SQL Management Studio for example will have their sessions killed. Its therefore recommended that when performing these types of tests that you either have an integration server or each developer use their own local copy of the database. This will reduce the issues with using snapshots.
 
+> Tip if you're using SQL Server Management Studio with an open connection to the database just snapshotted, it will return an error if you attempt to execute a query in an active windows. However, if you execute it a second time the connection will be restored and work as expected.
