@@ -61,7 +61,8 @@ Use this method to either add additional SQL statements or to extend an existing
 ..UsingCommand("SELECT * FROM Customer")
  .AppendCommand("WHERE Id = 1")
  .AppendCommand("OR Id = 2")
- .AppendCommand("OR Id=3")```
+ .AppendCommand("OR Id=3")
+```
 **Produces**
 ```
 SELECT * FROM Customer
@@ -71,7 +72,7 @@ OR Id =3
 ```
 
 #### DisableAppendFormatting
-Used with <code>AppendCommand</code> to specify that a carriage return shouldn't be appended to the end of each <code>AppendCommand</code> statement.  This is useful when its necessary to extend an existing SQL statement
+Used with <code>AppendCommand</code> to specify that a carriage return shouldn't be appended to the end of each <code>AppendCommand</code> statement.  This is useful when its necessary to have complete control over the appended SQL statement.
 
 **example**
 ```
