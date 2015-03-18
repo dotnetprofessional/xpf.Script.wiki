@@ -53,6 +53,39 @@ In some scenarios you may only want to execute a small amount of scripting code.
 .UsingCommand("SELECT * FROM Customer")
 ```
 
+#### AppendCommand
+Use this method to either add additional SQL statements or to extend an existing SQL statement defined by a <code>.UsingCommand</code> or a <code>.UsingScript</code>. This can be helpful for adding dynamic WHERE clauses for filtering for example. 
+
+**example**
+```
+..UsingCommand("SELECT * FROM Customer")
+ .AppendCommand("WHERE Id = 1")
+ .AppendCommand("OR Id = 2")
+ .AppendCommand("OR Id=3")```
+**Produces**
+```
+SELECT * FROM Customer
+WHERE Name Id = 1
+OR Id =2
+OR Id =3
+```
+
+#### DisableAppendFormatting
+Used with <code>AppendCommand</code> to specify that a carriage return shouldn't be appended to the end of each <code>AppendCommand</code> statement.  This is useful when its necessary to extend an existing SQL statement
+
+**example**
+```
+..UsingCommand("SELECT * FROM Customer")
+ .AppendCommand(" WHERE Name='")
+ .AppendCommand("John Doe")
+ .AppendCommand("'")
+ .DisableAppendFormatting
+```
+**Produces**
+```
+SELECT * FROM Customer WHERE Name='John Doe'
+```
+
 #### Execute
 This method runs the script(s) using the supplied options and returns a Result instance which provides access to the script output. The result instance supports the following properties:
 
@@ -99,7 +132,6 @@ Use this method to specify output parameters. It takes a single [anonymous type]
 ```
 .WithIn(new {Name = DbType.AnsiString, Age = DbType.Int32})
 ```
-
 #### UsingAssembly
 By default the scripting engine will look for resources in the assembly that is used to call the library. However, in some cases this may not be the correct assembly. In this situation its necessary to tell the scripting engine which assembly contains the embedded script resources. This is necessary as not all platforms support the ability to scan all loaded assemblies. This method has two overloads one taking a class instance in the assembly or an assembly instance.
 
