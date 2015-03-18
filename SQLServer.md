@@ -39,12 +39,16 @@ To install the library you can use the following NuGet package
 PM> Install-Package xpf.Script.SQLDatabase
 ```
 
-This will add a Web.Config or an App.Config file to your project, if one doesn't exist otherwise it will add the necessary elements to your existing config file. This will conatain the boiler plate data access code you need to access your database. You can setup multiple database connections as per how the [Enterprise Library Data Access](http://msdn.microsoft.com/en-us/library/dn440726(v=pandp.60).aspx) works. The following code is added to your config file:
+**for runnable projects**
+```powershell
+PM> Install-Package xpf.Script.SQLDatabase.Config
+```
+This script is only needed for projects that have or need an App.Config or Web.Config, such as a web project, console app or a unit test project. As the library is often used within class libraries it is not necessary for these projects to have a config file. However, for those that do, installing this package will add a Web.Config or an App.Config file to your project, if one doesn't exist otherwise it will add the necessary elements to your existing config file. This will conatain the boiler plate data access code you need to access your database. You can setup multiple database connections as per how the [Enterprise Library Data Access](http://msdn.microsoft.com/en-us/library/dn440726(v=pandp.60).aspx) works. The following code is added to your config file:
 
 ```xml
 <configSections>
     <section name="dataConfiguration"
-				type="Microsoft.Practices.EnterpriseLibrary.Data.Configuration.DatabaseSettings,Microsoft.Practices.EnterpriseLibrary.Data" />
+	type="Microsoft.Practices.EnterpriseLibrary.Data.Configuration.DatabaseSettings,Microsoft.Practices.EnterpriseLibrary.Data" />
 </configSections>
 
 <dataConfiguration defaultDatabase="default" />
@@ -64,8 +68,9 @@ You an add additional databases by adding more connection string elements with a
 <dataConfiguration defaultDatabase="default" />
 ```
 
-> _Due to a bug with the NuGet package if you're already using the Enterprise Library and have the required configuration. The package will add an addition dataConfiguration element and connection string element. The additional dataConfiguration element will cause the build to fail. You must remove this additional element. Also note this may apply if you remove then add the NuGet package again. We are working on a fix for this issue._
+> _Due to a bug with the NuGet package if you're already using the Enterprise Library and have the required configuration from a previous version. The package will add an addition dataConfiguration element and connection string element. The additional dataConfiguration element will cause the build to fail. You must remove this additional element. Also note this may apply if you remove then add the NuGet package again._
 
+> _Note that this package is not necessary if you decide to use .WithConnectionString as this the config file wont be used to select the connection string settings._
 
 #### WithConnectionString
 By default the engine will make use of the database name specified using the Database constructor, or the default defined wihin the config file. However, there may be occasions, when you need to source the connection string from an alternative source such as when integrating with other frameworks. This method allows you to specify the connection string.
@@ -159,22 +164,35 @@ This is a convenience method that will automatically convert a FOR XML result se
 .FromXmlToInstance<List<Customer>>();
 ```
 
-### Snapshoting (comming soon)
-When performing integration testing it can be difficult to restore the database to the known state prior to each test run. However, using the Snapshoting features it can be done very easily. Firstly you would <code>TakeSnapshot</code>, do your work, then <code>RestoreSnapshot</code> which would restore the database back to the same state it was in at the time the snapshot was taken. Once you have finished with the database you can call <code>DeleteSnapshot</code> which will remove the Snapshot from the database.
+### Snapshoting
+When performing integration testing it can be difficult to restore the database to the known state prior to each test run. However, using the Snapshoting features it can be done very easily. Firstly you would call <code>TakeSnapshot</code>, do your work, then call <code>RestoreSnapshot</code> which would restore the database back to the same state it was in at the time the snapshot was taken. Once you have finished with the database you can call <code>DeleteSnapshot</code> which will remove the Snapshot from the database.
 
 > NOTE: This feature is ONLY supported with the Enterprise and Developer versions of SQL Server.
 
-#### TakeSnapshot 
+#### TakeSnapshot
+This command has an optional parameter that allows you to specify if an existing snapshot should be restored prior to a new snapshot being taken. The default is <code>true</code> as this prevents snapshots that haven't been restored being the basis of a new snapshot. To illustrate if a snapshot was taken and data was written to the database, taking another snapshot before restoring would put the new data in the new snapshot. Specifying <code>restoreExistingSnapshot=true</code> however would force a restore before the snapshot was taken, thereby returning back to the unaltered state. Should you not want to have this behavior, specifying <code>restoreExistingSnapshot=false</code> will not perform the restore.
+ 
 ``` CSharp
 .TakeSnapshot().Execute();
+
+// Use existing dirty database if a restore is active
+.TakeSnapshot(false).Execute();
 ```
 #### RestoreSnapshot 
+Discards any changes made to the database and returns the database to the state of the snapshot. The actual snapshot is still active, and any new writes can be further restored if necessary.
+
 ``` CSharp
 .RestoreSnapshot().Execute();
 ```
 #### DeleteSnapshot 
+This command has an optional parameter that allows you to specify if a restore should be performed prior to deleting the snapshot. The default is <code>true</code> as this prevents data written after a snapshot from being left. This is because deleting a snapshot deletes the snapshot (read-only) database not the active database (read-write). As the typical intent is to restore back to the original snapshot version prior to deletion the default value of true is most used. See <code>TakeSnapshot</code> for further details.
+
 ``` CSharp
+// Restore performed prior to deletion
 .DeleteSnapshot().Execute();
+
+// No restore performed prior to deletion
+.DeleteSnapshot(false).Execute();
 ```
 Its important to note that you can only perform one of these operations per execute. Also not that you must call the <code>Execute()</code> method for the action to take place. 
 
