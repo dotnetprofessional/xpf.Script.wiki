@@ -84,6 +84,24 @@ When scripts take a long time to execute, it may be necessary to increase the ti
 ``` CSharp
 .WithTimeout(60)
 ```
+
+#### UseCatalog
+Some database operations require that they be run against a specific catalog. When specifying a connection string you can only use a single catalog. This method allows you to override the default catalog of the connection string to any other. This allows you to specify a single connection string that can be used against multiple catalogs.
+
+``` CSharp
+.UseCatalog("Products")
+```
+
+
+#### UseMaster
+Some database operations require that they be run against the master catalog. This method specifies that execution should be against the Master catalog. This is really a convenience method for the <code>.UseCatalog</code> method as the same can be achieved by specifying <code>Master</code> as the catalog name of <code>.UseCatalog</code>.
+
+``` CSharp
+.UseMaster
+
+// Same as doing the following
+.UseCatalog("Master")
+```
 #### ExecuteReader
 This method is like the [Execute](https://github.com/dotnetprofessional/xpf.Script/wiki#execute) method of the core library except, that it returns a <code>ReaderResult</code>. Unlike the Execute method, this result has an open database connection so its important to dispose of the object once you're finished with it. The easiest way to achieve that is to wrap your code within a using statement as shown in the example. The result of the ExecuteReader has the following properties:
 
