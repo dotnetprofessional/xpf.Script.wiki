@@ -126,13 +126,31 @@ Use this method to specify input parameters. It takes a single [anonymous type](
 .WithIn(new {Name = "John", Age = 30})
 ```
 
+> Some providers also support more complex types such as Collections. Please refer to the providers documentation for details.
+
 #### WithOut
 Use this method to specify output parameters. It takes a single [anonymous type](http://msdn.microsoft.com/en-us/library/bb397696.aspx) which specifies the names and data type of the values being returned. Refer to the specific scripting engine for how to specify the data types.
 
 **example**
 ```
-.WithIn(new {Name = DbType.AnsiString, Age = DbType.Int32})
+.WithOut(new {Name = DbType.AnsiString, Age = DbType.Int32})
 ```
+#### Bind
+There are times when <code>.Within</code> won't be able to support your input requirements. An example would be supplying a list of values for an IN clause when using the SQLServer provider. This method allows for binding of any arbitrary text into the script. To support this feature the script just needs to be decorated with the binding syntax which will be replaced at runtime. Below is an example of an SQL script using an IN clause:
+
+**example**
+```
+Select * from TestTable where Id IN ({#Id})
+```
+This example uses the sanitized binding format {#..} which will remove malicious statements based on the provider being used, such as reducing the likelihood of an SQLi attack for the SQLServer provider. However, there may be times when you are not accepting user input and don't want the input to be sanitized. In these cases the non-sanitized format {!..} can be used, with the explanation point signaling a warning that this form should be used with __extreme caution!__
+
+Using the method in code is exactly the same as with the <code>.Within</code> method:
+
+**example**
+```
+.Bind(new {Id= "1,2,3"})
+```
+
 #### UsingAssembly
 By default the scripting engine will look for resources in the assembly that is used to call the library. However, in some cases this may not be the correct assembly. In this situation its necessary to tell the scripting engine which assembly contains the embedded script resources. This is necessary as not all platforms support the ability to scan all loaded assemblies. This method has two overloads one taking a class instance in the assembly or an assembly instance.
 
