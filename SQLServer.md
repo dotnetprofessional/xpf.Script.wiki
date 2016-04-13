@@ -36,24 +36,16 @@ See the following sections for more details on each command.
 To install the library you can use the following NuGet package
 
 ```powershell
-PM> Install-Package xpf.Script.SQLDatabase
+PS> Install-Package xpf.Script.SQLDatabase
 ```
 
-**for runnable projects**
-```powershell
-PM> Install-Package xpf.Script.SQLDatabase.Config
-```
-This script is only needed for projects that have or need an App.Config or Web.Config, such as a web project, console app or a unit test project. As the library is often used within class libraries it is not necessary for these projects to have a config file. However, for those that do, installing this package will add a Web.Config or an App.Config file to your project, if one doesn't exist otherwise it will add the necessary elements to your existing config file. This will conatain the boiler plate data access code you need to access your database. You can setup multiple database connections as per how the [Enterprise Library Data Access](http://msdn.microsoft.com/en-us/library/dn440726(v=pandp.60).aspx) works. The following code is added to your config file:
+If you want the library to pickup connection strings from configuration, then you just need to add the appropriate connection string to your config file. If no name is specified when instantiating the <code>Database</code> object then the first connection string defined will be used by default.
+
+> Note that you need to add the <clear/> element as by default .NET adds a connection string for a local SQLExpress database. Therefore if the <clear/> element is not used and a name is not specified the library will use this SQLExpress connection string.
 
 ```xml
-<configSections>
-    <section name="dataConfiguration"
-	type="Microsoft.Practices.EnterpriseLibrary.Data.Configuration.DatabaseSettings,Microsoft.Practices.EnterpriseLibrary.Data" />
-</configSections>
-
-<dataConfiguration defaultDatabase="default" />
-	
 <connectionStrings>
+    <clear/>
 	<add name="default" providerName="System.Data.SqlClient" connectionString="Data Source=[DATABASE SERVER NAME];Initial Catalog=[DATABASE NAME];Trusted_Connection=yes;" />
 </connectionStrings>
 ```
@@ -62,15 +54,49 @@ You need to update the following parts for your solution:
 1. [DATABASE SERVER NAME] : The server name where your database exists
 2. [DATABASE NAME] : The name of the database to connect to
 
-You an add additional databases by adding more connection string elements with a unique name. When using the library without specifying a database name, it will make use of the name defined by this section of the config:
+You can add additional databases by adding more connection string elements with a unique name. When using the library without specifying a database name.
 
-``` xml
-<dataConfiguration defaultDatabase="default" />
+> _Note that this configuration is not necessary if you decide to use .WithConnectionString as this the config file wont be used to select the connection string settings._
+
+#### WithIn
+Use this method to specify input parameters. It takes a single [anonymous type](http://msdn.microsoft.com/en-us/library/bb397696.aspx) which specifies the names and values to be passed. The values can be any intrinsic type, unless the specific scripting engine has support for complex types.
+
+
+**example**
+``` CSharp
+.WithIn(new {Name = "John", Age = 30})
 ```
 
-> _Due to a bug with the NuGet package if you're already using the Enterprise Library and have the required configuration from a previous version. The package will add an addition dataConfiguration element and connection string element. The additional dataConfiguration element will cause the build to fail. You must remove this additional element. Also note this may apply if you remove then add the NuGet package again._
+In addition to simple types, as shown above, there is also support for collections. This allows passing a collection of business objects which will be interpreted as a table variable within the script. The syntax for passing the collection is exactly the same as passing a simple type.
 
-> _Note that this package is not necessary if you decide to use .WithConnectionString as this the config file wont be used to select the connection string settings._
+**example**
+``` CSharp
+ var purchasedProducts = new List<PurchasedProduct>();
+ ...
+
+ ... 
+ .WithIn(new { Products = purchasedProducts})
+```
+In the SQL Script you can reference the products parameter in the same way that a simple type is referenced, except the type is a user-defined table type.
+
+**example**
+``` SQL
+INSERT INTO CustomerPurchase (Id, CustomerId, ProductId) SELECT A.Id, A.CustomerId, A.ProductId FROM @Products AS A
+```
+
+However, for SQL Server to understand the schema of the variable a TVP or Table Type must be created that matches the schema of the class being passed. As a convention and the reduce the code required to use the feature, the library assumes the following naming convention for naming the table type.
+
+<code>[ClassName]Type</code>
+
+So in the above example the following script would be used to create the table type. This is only required once and would form part of the database schema script.
+
+```SQL
+CREATE TYPE dbo.PurchasedProductType AS TABLE
+    ( [Id] [int] NOT NULL,
+	[CustomerId] [int] NOT NULL,
+	[ProductId] [int] NOT NULL)
+```
+
 
 #### WithConnectionString
 By default the engine will make use of the database name specified using the Database constructor, or the default defined wihin the config file. However, there may be occasions, when you need to source the connection string from an alternative source such as when integrating with other frameworks. This method allows you to specify the connection string.
@@ -180,6 +206,30 @@ This is a convenience method that will automatically convert a FOR XML result se
 
 ``` CSharp
 .FromXmlToInstance<List<Customer>>();
+```
+
+#### ExecuteReaderAsync
+This method serves exactly the same purpose as the <code>ExecuteReader</code> method except it supports the <code>await</code> keyword and so is useful in multi-threaded environments such as web services. The example below is the same as demonstrated with <code>ExecuteReader</code>, but now using the Async version.
+
+``` CSharp
+using (var result = await new Script()
+    .Database()
+    .UsingCommand("SELECT CustomerName, Address FROM Cutomers WHERE Id >= 1234")
+    .ExecuteReaderAsync())
+{
+     // Access result here...
+}
+```
+#### ExecuteAsync
+This method serves exactly the same purpose as the <code>Execute</code> method except it supports the <code>await</code> keyword and so is useful in multi-threaded environments such as web services. The example below is the same as demonstrated with <code>Execute</code>, but now using the Async version. For further details refer to the Execute method in the [xpf.Script Wiki](https://github.com/dotnetprofessional/xpf.Script/wiki/Home).
+
+``` CSharp
+var result = await new Script()
+    .Database()
+    .UsingCommand("SELECT @RowCount = COUNT(*) FROM TestTable WHERE Id >= @LastId")
+    .WithIn(new {LastId = 10})
+    .WithOut(new { RowCount = DbType.Int32})
+    .ExecuteAsync();
 ```
 
 ### Snapshoting
