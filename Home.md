@@ -1,6 +1,8 @@
 #xpf.Script
 A scripting engine abstraction that makes interacting with various scripting frameworks such as SQL Server, PowerShell and Razor easier and more consistent using a fluent API. The core of this library is supported on all C# environments, however the specific scripting engines are typically platform specific.
 
+[Change List](https://github.com/dotnetprofessional/xpf.Script/blob/master/xpf.Script/ChangeLog.txt)
+
 ## API
 The xpf.Script library provides a consistent base fluent API for executing scripts. Each script engine implementation, such as SQLServer makes use of the common API and provides extensions for specific features unique to that scripting engine. As an example the SQLServer implementation adds support for Snapshots and ExecuteReader. 
 
