@@ -30,7 +30,7 @@ Each line in the above script performs the following actions:
     
 See the following sections for more details on each command.
 
-
+[Change List](https://github.com/dotnetprofessional/xpf.Script/blob/master/xpf.Script.SQLServer/ChangeLog.txt)
 
 #### Setup
 To install the library you can use the following NuGet package
